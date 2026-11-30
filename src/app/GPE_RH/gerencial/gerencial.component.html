@@ -1,0 +1,209 @@
+<!-- $any: neste PO-UI o p-disabled do po-input é tipado como texto (NG2), mas aceita booleano. -->
+<p class="erro" *ngIf="erroInicio">{{ erroInicio }}</p>
+
+<div class="filtros">
+  <ng-container *ngIf="modo === 'mes'">
+    <po-input
+      class="filtro-mes"
+      name="mesDe"
+      p-label="Mês de"
+      p-mask="99/9999"
+      p-placeholder="MM/AAAA"
+      [p-disabled]="$any(consultando || exportando)"
+      [(ngModel)]="mesDe"
+    ></po-input>
+    <po-input
+      class="filtro-mes"
+      name="mesAte"
+      p-label="até"
+      p-mask="99/9999"
+      p-placeholder="MM/AAAA"
+      [p-disabled]="$any(consultando || exportando)"
+      [(ngModel)]="mesAte"
+    ></po-input>
+    <div class="acoes-filtro botao-alinhado">
+      <po-button
+        p-label="Consultar"
+        p-icon="po-icon-search"
+        p-kind="primary"
+        [p-disabled]="exportando || !iniciado"
+        [p-loading]="consultando"
+        (p-click)="consultarMeses()"
+      ></po-button>
+      <po-button
+        *ngIf="consultando"
+        p-label="Cancelar"
+        p-kind="secondary"
+        (p-click)="cancelar()"
+      ></po-button>
+    </div>
+    <div class="separador" aria-hidden="true"></div>
+  </ng-container>
+
+  <!-- Na foto do dia, matrícula e área ficam nos filtros do quadro (valem para cards e gráficos). -->
+  <po-input
+    *ngIf="modo === 'mes'"
+    class="filtro-busca"
+    [name]="'busca-' + modo"
+    p-label="Buscar na tabela"
+    p-placeholder="Nome ou matrícula"
+    p-icon="po-icon-search"
+    p-clean
+    [p-disabled]="$any(consultando || linhas.length === 0)"
+    [(ngModel)]="busca"
+    (p-change-model)="aplicarFiltroTabela()"
+  ></po-input>
+  <po-multiselect
+    *ngIf="temArea && modo === 'mes'"
+    class="filtro-area"
+    [name]="'areas-' + modo"
+    p-label="Cód. área"
+    p-placeholder="Todas as áreas"
+    [p-options]="opcoesArea"
+    [p-filter-mode]="modoFiltro"
+    [p-disabled]="consultando || linhas.length === 0"
+    [(ngModel)]="areas"
+    (p-change)="aplicarFiltroTabela()"
+  ></po-multiselect>
+  <po-select
+    *ngIf="modo === 'mes'"
+    class="filtro-select"
+    name="situacao"
+    p-label="Situação"
+    [p-options]="opcoesSituacao"
+    [p-disabled]="consultando || linhas.length === 0"
+    [ngModel]="situacao"
+    (p-change)="situacao = $event; aplicarFiltroTabela()"
+  ></po-select>
+  <div class="botao-alinhado acoes-tabela">
+    <po-button
+      p-label="Colunas"
+      p-icon="an an-columns"
+      p-kind="tertiary"
+      p-tooltip="Escolher as colunas da tabela e a ordem delas (salvo para o seu usuário)"
+      [p-disabled]="!iniciado || exportando"
+      (p-click)="prepararColunasTabela(); modalColunasTabela.open()"
+    ></po-button>
+    <po-button
+      p-icon="an an-arrow-counter-clockwise"
+      p-kind="tertiary"
+      p-tooltip="Colunas padrão: voltar as colunas e a ordem da tabela ao padrão"
+      [p-disabled]="consultando || exportando"
+      (p-click)="restaurarColunas()"
+    ></po-button>
+    <po-button
+      class="botao-excel"
+      p-icon="an an-microsoft-excel-logo"
+      p-kind="secondary"
+      p-tooltip="Exportar para Excel (linhas filtradas, nas colunas do Excel)"
+      [p-disabled]="consultando || linhasExibidas.length === 0"
+      [p-loading]="exportando"
+      (p-click)="exportar()"
+    ></po-button>
+    <po-button
+      p-icon="an an-list-dashes"
+      p-kind="tertiary"
+      p-tooltip="Colunas do Excel: quais saem e em que ordem (salvo para o seu usuário)"
+      [p-disabled]="!iniciado || exportando"
+      (p-click)="prepararOrdemExcel(); modalOrdemExcel.open()"
+    ></po-button>
+  </div>
+</div>
+
+<p class="aviso" *ngIf="colunasBloqueadas > 0">
+  {{ colunasBloqueadas }} coluna(s) ocultas pelo seu nível de acesso.
+</p>
+
+<div class="progresso" *ngIf="consultando || exportando">
+  <po-progress [p-value]="progresso" [p-text]="textoProgresso"></po-progress>
+</div>
+
+<section class="cartoes" aria-label="Totais do período" *ngIf="modo === 'mes' && !consultando && linhas.length > 0">
+  <button
+    type="button"
+    class="cartao"
+    *ngFor="let total of totais"
+    [class.clicavel]="!!total.filtro"
+    [class.ativo]="totalAtivo(total)"
+    [attr.aria-disabled]="total.filtro ? null : 'true'"
+    [attr.aria-pressed]="total.filtro ? totalAtivo(total) : null"
+    [title]="total.filtro ? 'Mostrar na tabela' : ''"
+    (click)="escolherTotal(total)"
+  >
+    <span class="cartao-titulo">{{ total.titulo }}</span>
+    <span class="cartao-valor">{{ total.exibido | number: '1.0-0' }}</span>
+    <span class="cartao-detalhe" *ngIf="total.detalhe">{{ total.detalhe }}</span>
+  </button>
+</section>
+
+<div class="area-tabela" #areaTabela appArrastarRolagem>
+  <po-table
+    *ngIf="!consultando && linhas.length > 0"
+    [p-items]="linhasExibidas"
+    [p-columns]="colunasTabela"
+    [p-height]="alturaTabela"
+    [p-striped]="true"
+    p-spacing="small"
+    [p-sort]="true"
+    [p-literals]="literaisTabela"
+    [p-hide-columns-manager]="true"
+  ></po-table>
+
+  <div class="vazio" *ngIf="!consultando && linhas.length === 0" [style.min-height.px]="modo === 'dia' ? 160 : alturaTabela">
+    <ng-container *ngIf="!consultou; else semResultado">
+      <span class="vazio-icone an an-users-three" aria-hidden="true"></span>
+      <ng-container *ngIf="modo === 'mes'; else esperaDia">
+        <h2>Relatório mês a mês</h2>
+        <p>Uma linha por funcionário em cada mês (até 12 meses). Escolha os meses e clique em Consultar.</p>
+      </ng-container>
+      <ng-template #esperaDia>
+        <h2>Tabela da data</h2>
+        <p>Aparece aqui depois da consulta do quadro, com os dados completos de cada funcionário.</p>
+      </ng-template>
+    </ng-container>
+    <ng-template #semResultado>
+      <span class="vazio-icone an an-magnifying-glass" aria-hidden="true"></span>
+      <h2>Nenhum funcionário encontrado</h2>
+      <p>Não há funcionário na empresa na data ou no período escolhido.</p>
+    </ng-template>
+  </div>
+</div>
+
+<po-modal #modalColunasTabela p-title="Colunas da tabela" p-size="md">
+  <p class="aviso-modal">
+    Marque as colunas que aparecem na tabela e ajuste a ordem: arraste pela alça <span aria-hidden="true">⠿</span>
+    ou use as setas (⤒ leva direto para o topo, ⤓ para o fim). Fica salvo para o seu usuário.
+  </p>
+  <app-lista-colunas [prefixo]="'tabela-' + modo" [colunas]="colunasTabelaEdicao"></app-lista-colunas>
+  <po-modal-footer>
+    <po-button p-label="Restaurar padrão" p-kind="tertiary" (p-click)="restaurarColunasTabela()"></po-button>
+    <po-button p-label="Cancelar" p-kind="secondary" (p-click)="modalColunasTabela.close()"></po-button>
+    <po-button
+      p-label="Aplicar"
+      p-kind="primary"
+      (p-click)="aplicarColunasTabela() && modalColunasTabela.close()"
+    ></po-button>
+  </po-modal-footer>
+</po-modal>
+
+<po-modal #modalOrdemExcel p-title="Colunas do Excel" p-size="md">
+  <p class="aviso-modal">
+    Marque as colunas que saem no Excel e ajuste a ordem: arraste pela alça <span aria-hidden="true">⠿</span>
+    ou use as setas (⤒ leva direto para o topo, ⤓ para o fim). Fica salvo para o seu usuário. O padrão são as
+    colunas visíveis da tabela, na ordem da tabela.
+  </p>
+  <p class="aviso-modal" *ngIf="!usuario" role="status">
+    Usuário não identificado. Abra a tela pelo Protheus para salvar as colunas.
+  </p>
+  <app-lista-colunas [prefixo]="'excel-' + modo" [colunas]="colunasExcel"></app-lista-colunas>
+  <po-modal-footer>
+    <po-button p-label="Restaurar padrão" p-kind="tertiary" (p-click)="restaurarOrdemExcel()"></po-button>
+    <po-button p-label="Cancelar" p-kind="secondary" (p-click)="modalOrdemExcel.close()"></po-button>
+    <po-button
+      p-label="Salvar"
+      p-kind="primary"
+      [p-disabled]="!usuario"
+      (p-click)="salvarOrdemExcel() && modalOrdemExcel.close()"
+    ></po-button>
+  </po-modal-footer>
+</po-modal>

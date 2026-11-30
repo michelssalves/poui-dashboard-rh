@@ -1,106 +1,220 @@
-<div *ngIf="loading" class="sample-container">
-    <po-loading-overlay></po-loading-overlay>
-</div>
-<div *ngIf="!loading">
-    <div class="po-row  ">
-        <div class="po-row mb-4">
-            <div class="po-md-12 po-lg-12">
-                <po-container class="po-lg-4 " [p-height]="435">
-                    <po-chart [ngClass]="{'positivo': delta >= 0, 'negativo': delta < 0}"
-                        class="po-font-text-bold po-text-center" [p-title]="getDeltaTitle()" [p-series]="colunaItens">
-                        <!-- [p-type]="tipoCol" -->
-                    </po-chart>
-                </po-container>
-                <po-container class="po-lg-6" [p-height]="435">
-                    <div class="po-font-text-bold "></div>
-                    <po-chart [p-options]="chartOptions" [p-series]="pizzaItens">
-                    </po-chart>
-                </po-container>
-                <po-container class="po-md-2 " [p-height]="435">
-                    <po-widget>
-                        <div class="po-font-title po-text-center">{{ativos}}</div>
-                        <div class="po-text-center">Ativos</div>
-                    </po-widget>
-                    <po-widget>
-                        <div class="po-font-title po-text-center">{{atestados}}</div>
-                        <div class="po-text-center">Atestados</div>
-                    </po-widget>
-                    <po-widget>
-                        <div class="po-font-title po-text-center">{{afastados}}</div>
-                        <div class="po-text-center">Afastamentos</div>
-                    </po-widget>
-                    <po-widget>
-                        <div class="po-font-title po-text-center">{{ferias}}</div>
-                        <div class="po-text-center">Ferias</div>
-                    </po-widget>
-                </po-container>
-            </div>
-        </div>
-        <hr />
-        <po-accordion class="po-lg-12 po-mt-2">
-            <po-accordion-item p-label=" Filtros">
-                <div class="po-row">
-                    <po-datepicker class="po-md-2" name="dataIni" [(ngModel)]="dataIni" p-clean p-label="Data"
-                        [p-format]="format">
-                    </po-datepicker>
-
-                    <po-multiselect class="po-md-2" name="custo" p-label="Centro de Custo" [p-options]="selectCusto"
-                        [(ngModel)]="custo" [p-filter-mode]="filterMode" [p-hide-select-all]="true">
-                    </po-multiselect>
-
-                    <po-multiselect class="po-md-2 " name="departamento" p-label="Departamento"
-                        [p-options]="selectDepartamentos" [(ngModel)]="departamento" [p-filter-mode]="filterMode"
-                        [p-hide-select-all]="true">
-                    </po-multiselect>
-
-                    <po-multiselect class="po-md-2" name="funcao" p-label="Função" [p-options]="selectFuncoes"
-                        [(ngModel)]="funcao" [p-filter-mode]="filterMode" [p-hide-select-all]="true"> </po-multiselect>
-                    <po-button class="po-mt-4 po-ml-1 " p-label="Filtrar" (p-click)="filtrar()">
-                    </po-button>
-                </div>
-            </po-accordion-item>
-        </po-accordion>
-
-        <ng-template #template>
-            <i class="an an-arrow-fat-line-down"></i>
-        </ng-template>
+<main class="pagina">
+  <div class="cabecalho">
+    <div class="titulo-pagina">
+      <h1>Quadro de funcionários</h1>
+      <span class="selo" *ngIf="filial">Filial {{ filial }}</span>
+      <span class="selo" *ngIf="dataConsultada">Foto do dia {{ dataConsultada | date: 'dd/MM/yyyy' }}</span>
     </div>
-    <div class="po-row">
-        <div class="po-md-12 po-lg-12">
-            <po-accordion class="po-lg-4 po-mt-2 po-mb-2">
-                <po-accordion-item p-label="Lista Centro de Custo">
-                    <po-container>
-                        <po-table [p-height]="150" p-container="shadow" [p-hide-columns-manager]="true"
-                            [p-items]="custos"></po-table>
-                    </po-container>
-                </po-accordion-item>
-            </po-accordion>
-            <po-accordion class="po-lg-4 po-mt-2">
-                <po-accordion-item p-label="Lista de Departamentos">
-                    <po-container>
-                        <po-table [p-height]="150" p-container="shadow" [p-hide-columns-manager]="true"
-                            [p-items]="departamentos"></po-table>
-                    </po-container>
-                </po-accordion-item>
-            </po-accordion>
-            <po-accordion class="po-lg-4 po-mt-2">
-                <po-accordion-item p-label="Lista de Cargos">
-                    <po-container>
-                        <po-table [p-height]="150" p-container="shadow" [p-hide-columns-manager]="true"
-                            [p-items]="funcoes"></po-table>
-                    </po-container>
-                </po-accordion-item>
-            </po-accordion>
-        </div>
+    <po-button p-label="Sair" p-icon="po-icon-exit" p-kind="tertiary" (p-click)="sair()"></po-button>
+  </div>
+
+  <po-loading-overlay *ngIf="iniciando" [p-screen-lock]="true" p-text="Carregando…"></po-loading-overlay>
+
+  <p class="erro" *ngIf="erroInicio">{{ erroInicio }}</p>
+
+  <ng-container *ngIf="!iniciando && !erroInicio">
+    <div class="filtros">
+      <po-datepicker
+        class="filtro-data"
+        name="dataRef"
+        p-label="Data de referência"
+        [(ngModel)]="dataRef"
+      ></po-datepicker>
+      <po-multiselect
+        class="filtro-lista"
+        name="centrosCusto"
+        p-label="Centro de custo"
+        [p-options]="opcoesCC"
+        [p-filter-mode]="modoFiltro"
+        [p-disabled]="consultando"
+        [(ngModel)]="centrosCusto"
+      ></po-multiselect>
+      <po-multiselect
+        class="filtro-lista"
+        name="departamentos"
+        p-label="Departamento"
+        [p-options]="opcoesDepto"
+        [p-filter-mode]="modoFiltro"
+        [p-disabled]="consultando"
+        [(ngModel)]="departamentos"
+      ></po-multiselect>
+      <po-multiselect
+        class="filtro-lista"
+        name="funcoes"
+        p-label="Função"
+        [p-options]="opcoesFuncao"
+        [p-filter-mode]="modoFiltro"
+        [p-disabled]="consultando"
+        [(ngModel)]="funcoes"
+      ></po-multiselect>
+      <po-multiselect
+        class="filtro-lista"
+        name="areas"
+        p-label="Área"
+        [p-options]="opcoesArea"
+        [p-filter-mode]="modoFiltro"
+        [p-disabled]="consultando"
+        [(ngModel)]="areas"
+      ></po-multiselect>
+      <!-- Enter consulta: o filtro vale para cards, gráficos e tabela, então passa pelo Protheus. -->
+      <po-input
+        class="filtro-busca"
+        name="busca"
+        p-label="Matrícula ou nome"
+        p-placeholder="Matrícula ou parte do nome"
+        p-icon="po-icon-search"
+        p-clean
+        [p-disabled]="$any(consultando)"
+        [(ngModel)]="busca"
+        (keyup.enter)="consultar()"
+      ></po-input>
+      <div class="acoes-filtro">
+        <po-button
+          p-label="Consultar"
+          p-icon="po-icon-search"
+          p-kind="primary"
+          [p-loading]="consultando"
+          (p-click)="consultar()"
+        ></po-button>
+        <po-button
+          p-icon="an an-broom"
+          p-kind="tertiary"
+          p-tooltip="Limpar filtros"
+          p-aria-label="Limpar filtros"
+          [p-disabled]="consultando"
+          (p-click)="limparFiltros()"
+        ></po-button>
+      </div>
     </div>
-    <po-accordion class="po-md-12 po-lg-12">
-        <po-accordion-item p-label="Lista de Funcionários" style="position: relative;">
-            <div class="po-row">
-                <po-container class="po-lg-12 po-mt-2">
-                    <po-table [p-height]="250" p-container="shadow" [p-hide-columns-manager]="true"
-                        [p-items]="funcionarios"></po-table>
-                </po-container>
-            </div>
-        </po-accordion-item>
-    </po-accordion>
-</div>
+
+    <ng-container *ngIf="indicadores">
+      <section class="cartoes" aria-label="Indicadores do dia">
+        <!-- Sem [disabled]: botão desabilitado não recebe o cursor e o balão não abriria. -->
+        <button
+          type="button"
+          class="cartao"
+          *ngFor="let cartao of cartoes; let i = index"
+          [class.clicavel]="!!cartao.recorte"
+          [class.ativo]="recorteAtivo(cartao.recorte)"
+          [class.positivo]="cartao.destaque === 'positivo'"
+          [class.negativo]="cartao.destaque === 'negativo'"
+          [attr.aria-disabled]="cartao.recorte ? null : 'true'"
+          [attr.aria-pressed]="cartao.recorte ? recorteAtivo(cartao.recorte) : null"
+          [attr.aria-describedby]="cartao.dica ? 'dica-cartao-' + i : null"
+          (click)="escolherRecorte(cartao.recorte)"
+        >
+          <span class="cartao-titulo">{{ cartao.titulo }}</span>
+          <span class="cartao-valor">{{ cartao.valor | number: '1.0-0' }}</span>
+
+          <!-- Cartão detalhado: abre com o cursor (ou o foco) e fecha quando ele sai. Só spans: fica
+               dentro de um <button>. -->
+          <span class="dica" role="tooltip" *ngIf="cartao.dica as dica" [id]="'dica-cartao-' + i">
+            <span class="dica-cabecalho">
+              <span class="dica-titulo">{{ dica.titulo }}</span>
+              <span class="dica-selo">{{ dataConsultada | date: 'dd/MM/yyyy' }}</span>
+            </span>
+
+            <span class="dica-linhas" *ngIf="dica.linhas.length > 0">
+              <span class="dica-linha" *ngFor="let linha of dica.linhas">
+                <span class="dica-rotulo">
+                  {{ linha.rotulo }}
+                  <span class="dica-nota" *ngIf="linha.nota">{{ linha.nota }}</span>
+                </span>
+                <span class="dica-numero" [class.menos]="linha.tom === 'menos'" [class.mais]="linha.tom === 'mais'">
+                  {{ linha.sinal ?? '' }}{{ linha.valor | number: '1.0-0' }}
+                </span>
+              </span>
+            </span>
+            <span class="dica-vazio" *ngIf="dica.linhas.length === 0">Ninguém nesta situação na data.</span>
+
+            <span class="dica-destaque">
+              <span class="dica-destaque-rotulo">{{ dica.destaqueRotulo }}</span>
+              <span class="dica-destaque-linha">
+                <span class="dica-destaque-valor" [class.menos]="dica.destaqueTom === 'menos'"
+                  [class.mais]="dica.destaqueTom === 'mais'">{{ dica.destaqueValor }}</span>
+                <span class="dica-destaque-detalhe" *ngIf="dica.destaqueDetalhe">{{ dica.destaqueDetalhe }}</span>
+              </span>
+            </span>
+
+            <span class="dica-barra" *ngIf="dica.barra" aria-hidden="true">
+              <span
+                *ngFor="let segmento of dica.barra"
+                class="dica-segmento {{ segmento.cor }}"
+                [style.width.%]="larguraSegmento(segmento.valor, dica.barra)"
+                [title]="segmento.rotulo + ': ' + segmento.valor"
+              ></span>
+            </span>
+            <span class="dica-legenda" *ngIf="dica.barra">
+              <span class="dica-legenda-item" *ngFor="let segmento of dica.barra">
+                <span class="dica-bolinha {{ segmento.cor }}"></span>{{ segmento.rotulo }}
+              </span>
+            </span>
+
+            <span class="dica-rodape">{{ dica.rodape }}</span>
+          </span>
+        </button>
+      </section>
+
+      <section class="graficos">
+        <div class="painel painel-largo">
+          <h2>HC × Budget por departamento <small>({{ categoriasDeptos.length }} maiores budgets)</small></h2>
+          <app-grafico-colunas
+            #graficoDeptos
+            [series]="serieDeptos"
+            [categorias]="categoriasDeptos"
+            [dicaExtra]="dicaDeptos"
+            [altura]="300"
+          ></app-grafico-colunas>
+        </div>
+      </section>
+
+    </ng-container>
+
+    <section class="painel">
+      <div class="titulo-lista">
+        <h2>
+          {{ tituloRecorte() }}
+          <small *ngIf="indicadores">({{ linhasNaTabela | number: '1.0-0' }} pessoas)</small>
+          <small class="dica-recorte">· clique nos cards para combinar</small>
+        </h2>
+        <div class="acoes-lista">
+          <po-button
+            p-label="Demitidos no mês"
+            p-kind="tertiary"
+            [p-disabled]="recorteUnico('DEMITIDOS')"
+            (p-click)="escolherRecorte('DEMITIDOS')"
+          ></po-button>
+          <po-button
+            p-label="Todos"
+            p-kind="tertiary"
+            p-tooltip="Na empresa na data e demitidos no mês"
+            [p-disabled]="recorteUnico('TODOS')"
+            (p-click)="escolherRecorte('TODOS')"
+          ></po-button>
+        </div>
+      </div>
+      <rh-gerencial
+        #gerencialDia
+        modo="dia"
+        [matriculas]="matriculasRecorte"
+        [extras]="extrasDia"
+        [excelDaTela]="excelDaTela"
+        (exibidas)="linhasNaTabela = $event"
+      ></rh-gerencial>
+    </section>
+
+    <ng-container *ngIf="indicadores">
+      <section class="painel">
+        <h2>Por departamento</h2>
+        <po-table
+          [p-items]="deptos"
+          [p-columns]="colunasDeptos"
+          [p-height]="320"
+          [p-striped]="true"
+          [p-sort]="true"
+          p-spacing="small"
+        ></po-table>
+      </section>
+    </ng-container>
+  </ng-container>
+</main>

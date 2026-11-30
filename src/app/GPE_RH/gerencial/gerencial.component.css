@@ -1,0 +1,221 @@
+:host {
+  display: block;
+}
+
+.aviso-modal {
+  margin: 0 0 12px;
+  color: var(--color-neutral-dark-70, #4d4d4d);
+}
+
+.aviso {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  color: var(--color-neutral-mid-60, #6b7280);
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 12px;
+  margin: 16px 0 8px;
+}
+
+/*
+ * Os campos do PO-UI reservam --spacing-xs abaixo da caixa (área da mensagem de erro). Sem a
+ * mesma folga, os botões alinham pelo fim dessa área e ficam 8px abaixo dos campos.
+ */
+.botao-alinhado {
+  margin-bottom: var(--spacing-xs, 0.5rem);
+}
+
+.filtro-mes {
+  flex: 0 0 120px;
+}
+
+/* Busca, área e situação esticam até a borda: sem sobra vazia à direita dos filtros. */
+.filtro-busca {
+  flex: 2 1 220px;
+}
+
+.filtro-area {
+  flex: 1 1 220px;
+}
+
+.filtro-select {
+  flex: 1 1 200px;
+}
+
+.acoes-tabela {
+  display: flex;
+  gap: 4px;
+}
+
+.acoes-filtro {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* Separa o que pede dados ao Protheus (meses) do que só filtra a tabela. */
+.separador {
+  align-self: stretch;
+  width: 1px;
+  margin: 8px 4px var(--spacing-xs, 0.5rem);
+  background: var(--color-neutral-light-30, #c9ced4);
+}
+
+.progresso {
+  margin-bottom: 8px;
+}
+
+/* Cartões dos totais: mesmo desenho do quadro do dia. Os que têm situação filtram a tabela. */
+/* auto-fit: os cartões esticam e ocupam a largura toda. */
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 4px 0 8px;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid var(--color-neutral-light-20, #e6e8eb);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: default;
+}
+
+.cartao.clicavel {
+  cursor: pointer;
+}
+
+.cartao.clicavel:hover {
+  border-color: var(--color-brand-01-light);
+}
+
+.cartao.ativo {
+  border-color: var(--color-brand-01-base);
+  box-shadow: inset 0 0 0 1px var(--color-brand-01-base);
+  background: var(--color-brand-01-lightest);
+}
+
+.cartao:focus-visible {
+  outline: 2px solid var(--color-brand-01-dark);
+  outline-offset: 2px;
+}
+
+/* Título em uma linha só. */
+.cartao-titulo {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-neutral-mid-60, #6b7280);
+}
+
+.cartao-valor {
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cartao-detalhe {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--color-neutral-mid-60, #6b7280);
+}
+
+/*
+ * A engrenagem do gerenciador de colunas do po-table ocupa uma linha inteira acima da grade. Ela
+ * passa a flutuar no canto direito do cabeçalho da tabela, sem roubar altura.
+ */
+.area-tabela {
+  position: relative;
+}
+
+.area-tabela ::ng-deep .po-table-actions {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  width: auto;
+  padding: 0;
+}
+
+.area-tabela ::ng-deep .po-table-actions-column-manager {
+  border-radius: 4px;
+  background: var(--color-neutral-light-05, #f7f9fc);
+}
+
+/*
+ * Arrastar a tabela para o lado (diretiva appArrastarRolagem): mãozinha nas células e,
+ * durante o arraste, mão fechada em tudo e sem seleção de texto. ::ng-deep porque as células
+ * são do po-table.
+ */
+.area-tabela ::ng-deep po-table tbody td {
+  cursor: grab;
+}
+
+.area-tabela.arrastando,
+.area-tabela.arrastando ::ng-deep * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* Antes de consultar e consulta sem resultado: explica o próximo passo em vez de uma grade vazia. */
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+  border: 1px dashed var(--color-neutral-light-30, #c9ced4);
+  border-radius: var(--border-radius-md, 8px);
+  background: var(--color-neutral-light-05, #f7f9fc);
+}
+
+.vazio h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--color-neutral-dark-90, #1d2426);
+}
+
+.vazio p {
+  max-width: 480px;
+  margin: 0;
+  color: var(--color-neutral-dark-70, #4d4d4d);
+}
+
+.vazio-icone {
+  font-size: 2.5rem;
+  color: var(--color-brand-01-base);
+}
+
+.erro {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: var(--border-radius-sm, 4px);
+  background: var(--color-feedback-negative-lightest, #f6e6e5);
+  color: var(--color-feedback-negative-darker, #72211d);
+}

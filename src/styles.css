@@ -1,1 +1,69 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Azul do Protheus no lugar do roxo do tema padrão do PO-UI. Os botões, links, foco e seleção
+ * herdam de --color-brand-01-* (o tema define --color-action-* a partir deles).
+ */
+:root {
+  --color-brand-01-base: #0c9abe;
+  --color-brand-01-dark: #0a7c99;
+  --color-brand-01-darker: #075d73;
+  --color-brand-01-darkest: #043e4d;
+  --color-brand-01-light: #74c6db;
+  --color-brand-01-lighter: #b6e1ec;
+  --color-brand-01-lightest: #e7f5f9;
+}
+
+body {
+  margin: 0;
+  background: var(--color-neutral-light-05, #f7f9fc);
+}
+
+/* Colunas novas do layout do RH: fundo leve para o RH achar o que mudou. O po-table
+   aplica "po-text-<color>" na célula; as colunas novas usam color: 'nova'. */
+:root {
+  --cor-nova-fundo: #f3f8ec;
+}
+
+po-table td.po-text-nova {
+  background-color: var(--cor-nova-fundo) !important;
+}
+
+/*
+ * Verde do Excel no ícone do botão de exportar. Fica aqui (global) porque o ícone é renderizado
+ * dentro do po-button, fora do alcance do CSS encapsulado do componente. Desabilitado, volta ao
+ * cinza do tema.
+ */
+.botao-excel button:not(:disabled) .an-microsoft-excel-logo {
+  color: #217346;
+}
+/*
+ * Linha arrastada nas janelas "Colunas da tabela" e "Colunas do Excel": o CDK põe a cópia no <body>, fora do componente e
+ * por baixo da camada do po-modal, por isso o estilo é global e o z-index alto.
+ */
+.cdk-drag-preview {
+  z-index: 10000 !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--color-neutral-light-00, #fff);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  list-style: none;
+  font-family: var(--font-family-theme, Roboto, sans-serif);
+}
+
+.cdk-drag-preview .ordem-botoes {
+  display: none;
+}
+
+body:has(.cdk-drag-preview),
+body:has(.cdk-drag-preview) * {
+  cursor: grabbing !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating,
+  .cdk-drop-list-dragging .cdk-drag {
+    transition: none !important;
+  }
+}

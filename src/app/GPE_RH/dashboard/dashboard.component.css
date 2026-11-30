@@ -1,94 +1,406 @@
-/* ===== Accordion de Filtros ===== */
-:host ::ng-deep .filters-accordion .po-accordion {
-  border-radius: 12px;
-  overflow: hidden;
+/* Largura toda da janela, como o relatório gerencial. */
+.pagina {
+  padding: 12px 16px;
+  box-sizing: border-box;
 }
 
-/* Header do accordion (onde aparece "Filtros") */
-:host ::ng-deep .filters-accordion .po-accordion-item-header {
-  background: #ffffff;
-  border: 1px solid #e6e8eb;
-  border-radius: 12px;
-}
-
-/* Botão do header: altura, padding e alinhamento */
-:host ::ng-deep .filters-accordion .po-accordion-item-header-button {
-  padding: 12px 14px;
-  min-height: 48px;
-}
-
-/* Título "Filtros": mais forte e sem aquele espaço */
-:host ::ng-deep .filters-accordion .po-accordion-item-header-title {
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-/* Ícone da setinha: tamanho e alinhamento */
-:host ::ng-deep .filters-accordion .po-accordion-item-header-icon {
-  opacity: 0.85;
-}
-
-/* Conteúdo do accordion vira um “card” */
-:host ::ng-deep .filters-accordion .po-accordion-item-content {
-  border: 1px solid #e6e8eb;
-  border-top: none;
-  border-radius: 0 0 12px 12px;
-  background: #ffffff;
-  padding: 12px 14px 14px;
-}
-
-/* ===== Alinhamento dos botões ===== */
-:host ::ng-deep .filters-actions .actions-right {
+/* Cabeçalho numa faixa só: título, selos de filial/data e o Sair na mesma linha, separado dos
+   filtros por um fio. */
+.cabecalho {
   display: flex;
-  justify-content: flex-end;
-  align-items: flex-end; /* fica alinhado com os campos */
-  gap: 10px;
-  padding-bottom: 2px; /* dá “base” igual aos inputs */
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-neutral-light-20, #e6e8eb);
 }
 
-/* (Opcional) botões com mesma altura, fica bem alinhado */
-:host ::ng-deep .filters-actions .actions-right .po-button {
-  height: 40px;
-}
-:host ::ng-deep .filters-accordion .po-accordion-item-header {
-  background: #f7f9fc;
-}
-:host ::ng-deep .filters-actions {
-  border-top: 1px solid #e6e8eb;
-  margin-top: 8px;
-  padding-top: 8px;
+.titulo-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-/* CSS TABELA */
-:host ::ng-deep .rcap-table .po-table-container {
-  height: calc(100vh - 280px); /* ajuste esse 280px conforme seu topo/filtros */
-  max-height: 1100px;          /* opcional: trava máximo */
+h1 {
+  margin: 0 4px 0 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
-:host ::ng-deep .rcap-table .po-table-header-sticky th {
-  background: #f7f9fc;
-  border-bottom: 1px solid #e6e8eb;
+.selo {
+  padding: 2px 10px;
+  border: 1px solid var(--color-neutral-light-20, #e6e8eb);
+  border-radius: 999px;
+  background: var(--color-neutral-light-05, #f7f8f9);
+  color: var(--color-neutral-mid-60, #6b7280);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.erro {
+  color: var(--color-feedback-negative-base, #be3e37);
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 12px;
+  margin: 16px 0 8px;
+}
+
+.filtro-data {
+  width: 190px;
+}
+
+/* As listas esticam até a borda: sem sobra vazia à direita dos filtros. */
+.filtro-lista {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.filtro-busca {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* Botão na linha dos campos: o campo reserva --spacing-xs abaixo da caixa (área do erro). */
+.acoes-filtro {
+  display: flex;
+  gap: 8px;
+  margin-bottom: var(--spacing-xs, 8px);
+}
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 4px 0 12px;
+}
+
+.cartao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 92px;
+  text-align: center;
+  padding: 14px 12px;
+  border: 1px solid var(--color-neutral-light-20, #e6e8eb);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+}
+
+.cartao.clicavel {
+  cursor: pointer;
+}
+
+.cartao.clicavel:hover {
+  border-color: var(--color-brand-01-light);
+}
+
+.cartao.ativo {
+  border-color: var(--color-brand-01-base);
+  box-shadow: inset 0 0 0 1px var(--color-brand-01-base);
+  background: var(--color-brand-01-lightest);
+}
+
+.cartao:focus-visible {
+  outline: 2px solid var(--color-brand-01-dark);
+  outline-offset: 2px;
+}
+
+/* Título em uma linha só: o nome completo do indicador fica no cartão detalhado. */
+.cartao-titulo {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-neutral-mid-60, #6b7280);
+}
+
+.cartao-valor {
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cartao.positivo .cartao-valor {
+  color: var(--color-feedback-positive-dark, #107048);
+}
+
+.cartao.negativo .cartao-valor {
+  color: var(--color-feedback-negative-dark, #9b2c26);
+}
+
+/* Cartão detalhado do indicador: abre com o cursor (ou o foco do teclado) no cartão e fecha quando
+   ele sai. Escuro de propósito, para destacar da tela clara. */
+.dica {
+  --dica-fundo: #171b20;
+  --dica-borda: #2c333b;
+  --dica-texto: #e8eaed;
+  --dica-suave: #9aa4ae;
+  --dica-menos: #e8826f;
+  --dica-mais: #5ec9a2;
+
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 16px 18px;
+  border: 1px solid var(--dica-borda);
+  border-radius: 12px;
+  background: var(--dica-fundo);
+  color: var(--dica-texto);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+}
+
+.cartao:hover .dica,
+.cartao:focus-visible .dica {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* Últimos cartões da linha: o cartão detalhado abre para a esquerda para não sair da tela. */
+.cartao:nth-last-child(-n + 3) .dica {
+  left: auto;
+  right: 0;
+}
+
+.dica-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.dica-titulo {
   font-weight: 600;
 }
-:host ::ng-deep .rcap-table .po-table-row:hover td {
-  background: #f3f5f7;
-}
-:host ::ng-deep .rcap-table .po-table-actions {
-  padding: 4px 0 8px;
-}
 
-:host ::ng-deep .rcap-table .po-table-actions-column-manager .po-button {
-  opacity: 0.75;
-}
-
-:host ::ng-deep .rcap-table .po-table-actions-column-manager .po-button:hover {
-  opacity: 1;
+.dica-selo {
+  padding: 2px 10px;
+  border: 1px solid var(--dica-borda);
+  border-radius: 999px;
+  color: var(--dica-suave);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.72rem;
+  white-space: nowrap;
 }
 
-
-/* melhora leitura de valores monetários */
-:host ::ng-deep .po-table-column-cell {
-  font-variant-numeric: tabular-nums; /* números alinhados */
+.dica-linhas {
+  display: flex;
+  flex-direction: column;
 }
 
+.dica-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px dashed var(--dica-borda);
+}
 
+.dica-rotulo {
+  color: var(--dica-suave);
+}
+
+.dica-nota {
+  margin-left: 4px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.75rem;
+}
+
+.dica-numero {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dica-vazio {
+  color: var(--dica-suave);
+}
+
+.dica-destaque {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--dica-borda);
+}
+
+.dica-destaque-rotulo {
+  color: var(--dica-suave);
+  font-size: 0.8rem;
+}
+
+.dica-destaque-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.dica-destaque-valor {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.dica-destaque-detalhe {
+  color: var(--dica-suave);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.dica .menos {
+  color: var(--dica-menos);
+}
+
+.dica .mais {
+  color: var(--dica-mais);
+}
+
+.dica-barra {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--dica-borda);
+}
+
+.dica-segmento {
+  height: 100%;
+}
+
+.dica-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: -4px;
+  color: var(--dica-suave);
+  font-size: 0.72rem;
+}
+
+.dica-legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dica-bolinha {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* Paleta da barra: verde para o que conta, cinzas para o neutro, vermelhos para o que sai. */
+.seg-1 { background: #5ec9a2; }
+.seg-2 { background: #7c8792; }
+.seg-3 { background: #b4bcc4; }
+.seg-4 { background: #c9614f; }
+.seg-5 { background: #8a4a42; }
+
+.dica-rodape {
+  color: var(--dica-suave);
+  font-size: 0.78rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dica {
+    transition: none;
+    transform: none;
+  }
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.painel {
+  padding: 12px 16px;
+  border: 1px solid var(--color-neutral-light-20, #e6e8eb);
+  border-radius: 8px;
+  background: #fff;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+.graficos .painel {
+  margin-bottom: 0;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+h2 small {
+  font-weight: 400;
+  color: var(--color-neutral-mid-60, #6b7280);
+}
+
+.dica-recorte {
+  font-size: 0.75rem;
+}
+
+.titulo-lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.acoes-lista {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .graficos {
+    grid-template-columns: 1fr;
+  }
+
+  .filtro-lista,
+  .filtro-data,
+  .filtro-busca {
+    width: 100%;
+  }
+}

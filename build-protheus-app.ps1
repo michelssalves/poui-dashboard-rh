@@ -12,12 +12,16 @@ $appPath = "$resourcePath\$appName.app"
 # Vai para a raiz do projeto
 cd $projeto
 
-Write-Host "⿡  Executando build..." -ForegroundColor Cyan
-if (!(Test-Path "$projeto\src\app\modo.protheus.ts")) {
-    Write-Host "Falta src\app\modo.protheus.ts (copie de modo.protheus.example.ts e ajuste o endereco do REST)." -ForegroundColor Red
-    exit
+# Sem pasta velha: se o build falhar, nada de empacotar o resultado anterior.
+if (Test-Path $browserPath) { Remove-Item $browserPath -Recurse -Force }
+
+Write-Host "Executando build..." -ForegroundColor Cyan
+# Entre aspas: sem elas o PowerShell passa "production protheus" e o Angular recusa a configuracao.
+ng build -c "production,protheus"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Build falhou (exit $LASTEXITCODE)." -ForegroundColor Red
+    exit 1
 }
-ng build -c production,protheus
 
 # Verifica se o build ocorreu
 if (!(Test-Path $browserPath)) {

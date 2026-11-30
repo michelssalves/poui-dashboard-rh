@@ -1,40 +1,21 @@
-import { provideRouter, withHashLocation } from '@angular/router';
-import { I18N_CONFIG, PoHttpRequestModule, PoI18nConfig, PoI18nService, PoModule } from '@po-ui/ng-components';
-
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { ApplicationConfig, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
+import { provideHttpClient } from '@angular/common/http';
+import { ApplicationConfig, LOCALE_ID, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { routes } from './app.routes';
 
-const i18nConfig: PoI18nConfig = {
-  default: {
-    language: 'pt-BR',
-    context: 'general',
-    cache: true
-  },
-  contexts: {
-    general: {
-      'pt-BR': {
-        hello: 'Olá',
-        welcome: 'Bem-vindo'
-      }
-    }
-  }
-};
+// Sem Router de proposito: a tela roda dentro do Protheus (FwCallApp) e toda troca de dados passa
+// pelo WebChannel. O Router, sem rota para casar na navegacao inicial, dava NG04002 nas outras
+// telas FwCallApp e deixava a tela travada. O HttpClient fica so porque componentes do PO-UI
+// (po-icon, po-multiselect) o injetam; a tela nao faz chamada HTTP.
+
+registerLocaleData(localePt);
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes, withHashLocation()),
-    provideHttpClient(),
-    importProvidersFrom([
-      BrowserAnimationsModule,
-      PoHttpRequestModule,
-      PoModule
-    ]),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideHttpClient(withInterceptorsFromDi()),
-    { provide: I18N_CONFIG, useValue: i18nConfig },
-    PoI18nService, // ✅ registra explicitamente o serviço
-    { provide: "Window", useValue: window },
-  ],
+    provideHttpClient(),
+    importProvidersFrom(BrowserAnimationsModule),
+    { provide: LOCALE_ID, useValue: 'pt-BR' }
+  ]
 };

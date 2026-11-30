@@ -41,5 +41,6 @@ testem.log
 .DS_Store
 Thumbs.db
 
-# Endereco do REST do Protheus: so na maquina de quem compila (modelo em modo.protheus.example.ts)
-/src/app/modo.protheus.ts
+
+# .app gerado pelo build-protheus-app.ps1 (vai para o repo do Protheus)
+/Protheus/
